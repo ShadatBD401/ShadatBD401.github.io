@@ -6,21 +6,21 @@
     "order": 0
   },
   {
+    "id": "m4",
+    "name": "Linux Administration",
+    "percent": 80,
+    "order": 1
+  },
+  {
     "id": "m2",
     "name": "MikroTik RouterOS",
     "percent": 90,
-    "order": 1
+    "order": 2
   },
   {
     "id": "m3",
     "name": "Windows Server Administration",
     "percent": 85,
-    "order": 2
-  },
-  {
-    "id": "m4",
-    "name": "Linux Administration",
-    "percent": 80,
     "order": 3
   },
   {
