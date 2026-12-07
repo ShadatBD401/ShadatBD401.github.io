@@ -9,10 +9,10 @@
   },
   {
     "id": "cert-2",
-    "title": "MTCRE",
-    "description": "MikroTik Certified Routing Engineer",
+    "title": "MTCRE – MikroTik Certified Routing Engineer",
+    "description": "Developed technical expertise in advanced routing concepts, static routing, OSPF implementation, route filtering, policy-based routing, and troubleshooting complex routing scenarios in MikroTik environments.",
     "status": "active",
-    "link": "#",
+    "link": "https://mikrotik.com/training/certificates/c714063c100e9d0727c6",
     "order": 1
   },
   {
