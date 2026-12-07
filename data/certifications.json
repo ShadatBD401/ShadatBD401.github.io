@@ -1,10 +1,10 @@
 [
   {
     "id": "cert-1",
-    "title": "MTCNA",
-    "description": "MTCNA – MikroTik Certified Network Associate Demonstrated knowledge of networking fundamentals, TCP/IP, subnetting, bridging, routing, wireless networking, firewall fundamentals, and MikroTik RouterOS configuration, monitoring, and troubleshooting.",
+    "title": "MTCNA – MikroTik Certified Network Associate",
+    "description": "Demonstrated knowledge of networking fundamentals, TCP/IP, subnetting, bridging, routing, wireless networking, firewall fundamentals, and MikroTik RouterOS configuration, monitoring, and troubleshooting.",
     "status": "active",
-    "link": "#",
+    "link": "https://mikrotik.com/training/certificates/c520953ca1a4df478453",
     "order": 0
   },
   {
