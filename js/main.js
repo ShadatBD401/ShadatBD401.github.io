@@ -1584,6 +1584,10 @@ function showcaseSafeUrl(url) {
 }
 
 function openShowcaseGalleryItem(item) {
+    if (window.SHReader && window.SHReader.openGallery) {
+        window.SHReader.openGallery(item);
+        return;
+    }
     const title = item.title || item.caption || 'Untitled';
     const desc = (item.description || '').replace(/\\n/g, '\n').trim();
     const rawSrc = typeof item.src === 'string' ? item.src.trim() : '';

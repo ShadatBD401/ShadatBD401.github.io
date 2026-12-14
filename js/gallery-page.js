@@ -245,6 +245,10 @@ function safeUrl(url) {
 
 /* ✅ Fixed: Public modal now shows the description perfectly */
 function openGalleryItem(item) {
+    if (window.SHReader && window.SHReader.openGallery) {
+        window.SHReader.openGallery(item);
+        return;
+    }
     const title = item.title || item.caption || 'Untitled';
     const desc  = (item.description || '').replace(/\\n/g, '\n').trim();
     const shareUrl = window.location.href;

@@ -160,12 +160,12 @@ function shInitSmokeCursor() {
 
         place(dot, mouseX, mouseY);
 
-        const kf = ease(0.72, dt);
+        const kf = ease(0.8, dt);
         fX += (mouseX - fX) * kf;
         fY += (mouseY - fY) * kf;
         place(follower, fX, fY);
 
-        const ks = ease(0.42, dt);
+        const ks = ease(0.48, dt);
         sX += (mouseX - sX) * ks;
         sY += (mouseY - sY) * ks;
         place(smoke, sX, sY);
@@ -231,6 +231,7 @@ function shInitSmokeCursor() {
         mouseX = e.clientX;
         mouseY = e.clientY;
         showCursor();
+        place(dot, mouseX, mouseY);
         wake();
         startIdle();
     }, { passive: true });

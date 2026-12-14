@@ -182,10 +182,105 @@
         if (inline) inline.addEventListener('click', () => share());
     }
 
+    function safeGallerySrc(raw) {
+        try {
+            const u = new URL(String(raw || '').trim(), window.location.href);
+            if (u.protocol === 'https:' || u.protocol === 'http:') return u.href;
+        } catch (e) { /* ignore malformed URLs */ }
+        return '';
+    }
+
+    function galleryShareUrl() {
+        const base = window.location.href.split('#')[0].split('?')[0];
+        try {
+            const u = new URL(base);
+            if (/\/gallery\/(index\.html)?$/i.test(u.pathname)) return u.href.replace(/index\.html$/i, '');
+            return new URL('gallery/', u).href;
+        } catch (e) {
+            return base;
+        }
+    }
+
+    function renderGallery(item) {
+        const body = articleEl();
+        if (!body) return;
+
+        const title = item.title || item.caption || 'Untitled';
+        const desc = String(item.description || '').replace(/\\n/g, '\n').trim();
+        const src = safeGallerySrc(item.src);
+        const isVideo = item.type === 'video';
+        const date = item.createdAt || item.date || '';
+        const pretty = date && window.Utils && Utils.formatDate ? Utils.formatDate(date) : date;
+
+        const metaBits = [`<span><i class="fas fa-${isVideo ? 'video' : 'image'}"></i> ${isVideo ? 'Video' : 'Photo'}</span>`];
+        if (pretty) metaBits.push(`<span><i class="fas fa-calendar"></i> ${esc(pretty)}</span>`);
+
+        const mediaHtml = src
+            ? (isVideo
+                ? `<figure class="reader-figure reader-video-figure"><iframe src="${esc(src)}" title="${esc(title)}" allowfullscreen referrerpolicy="no-referrer"></iframe></figure>`
+                : `<figure class="reader-figure reader-gallery-figure"><img src="${esc(src)}" alt="${esc(title)}" referrerpolicy="no-referrer"></figure>`)
+            : `<div class="reader-gallery-empty"><i class="fas fa-${isVideo ? 'play-circle' : 'image'}"></i></div>`;
+
+        const descHtml = desc
+            ? desc.split(/\n\s*\n/).map(para => `<p>${esc(para).replace(/\n/g, '<br>')}</p>`).join('')
+            : '';
+
+        body.innerHTML = `
+            <div class="reader-hero">
+                <span class="reader-kicker">Gallery · ${isVideo ? 'Video' : 'Photo'}</span>
+                <h1 class="reader-title">${esc(title)}</h1>
+                <div class="reader-meta">${metaBits.join('')}</div>
+            </div>
+            ${mediaHtml}
+            ${descHtml ? `<div class="reader-body">${descHtml}</div>` : ''}
+            <div class="reader-end">
+                ${src ? `<a class="btn btn-primary" href="${esc(src)}" target="_blank" rel="noopener">
+                    <i class="fas fa-expand"></i> Open full size</a>` : ''}
+                <button type="button" class="btn btn-outline" id="readerInlineShare">
+                    <i class="fas fa-arrow-up-from-bracket"></i> Share this gallery item
+                </button>
+                <button type="button" class="btn btn-ghost">
+                    <i class="fas fa-arrow-left"></i> Back to gallery
+                </button>
+            </div>`;
+
+        const ctx = contextEl();
+        if (ctx) ctx.textContent = `Gallery · ${title}`;
+
+        const ext = extEl();
+        if (ext) { ext.hidden = true; ext.removeAttribute('href'); }
+
+        const inline = document.getElementById('readerInlineShare');
+        if (inline) inline.addEventListener('click', () => share());
+
+        const backBtn = body.querySelector('.reader-end .btn-ghost');
+        if (backBtn) backBtn.addEventListener('click', () => close());
+    }
+
+    function openGallery(item) {
+        if (!item || !overlay()) return false;
+        current = { type: 'gallery', item };
+        renderGallery(item);
+
+        const ov = overlay();
+        lastFocus = document.activeElement;
+        ov.classList.add('open', 'reader-gallery');
+        ov.setAttribute('aria-hidden', 'false');
+        document.documentElement.classList.add('reader-open');
+
+        const scroller = scrollEl();
+        if (scroller) scroller.scrollTop = 0;
+        document.documentElement.style.setProperty('--reader-progress', '0%');
+
+        const closeBtn = ov.querySelector('.reader-close');
+        if (closeBtn) setTimeout(() => closeBtn.focus({ preventScroll: true }), 60);
+        return true;
+    }
+
     function share() {
         if (!current) return;
-        const url = readerUrl(current.type, current.item.id);
-        const title = current.item.title || document.title;
+        const url = current.type === 'gallery' ? galleryShareUrl() : readerUrl(current.type, current.item.id);
+        const title = current.item.title || current.item.caption || document.title;
         if (navigator.share) {
             navigator.share({ title, url }).catch(err => {
                 if (err && err.name === 'AbortError') return;
@@ -210,6 +305,7 @@
 
         const ov = overlay();
         lastFocus = document.activeElement;
+        ov.classList.remove('reader-gallery');
         ov.classList.add('open');
         ov.setAttribute('aria-hidden', 'false');
         document.documentElement.classList.add('reader-open');
@@ -234,7 +330,8 @@
     function close(fromPop) {
         const ov = overlay();
         if (!ov || !ov.classList.contains('open')) return;
-        ov.classList.remove('open');
+        const wasGallery = current && current.type === 'gallery';
+        ov.classList.remove('open', 'reader-gallery');
         ov.setAttribute('aria-hidden', 'true');
         document.documentElement.classList.remove('reader-open');
         current = null;
@@ -245,7 +342,7 @@
             return;
         }
         pushed = false;
-        if (!fromPop) {
+        if (!fromPop && !wasGallery) {
             const url = new URL(window.location.href);
             Object.keys(TYPES).forEach(t => url.searchParams.delete(t));
             url.hash = '';
@@ -332,7 +429,7 @@
         });
     });
 
-    window.SHReader = { open, close, current: () => current };
+    window.SHReader = { open, close, openGallery, current: () => current };
 
     console.log('[OK] reader.js loaded');
 })();

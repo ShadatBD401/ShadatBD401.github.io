@@ -688,6 +688,10 @@ function adminSafeMediaUrl(url) {
 window.readGalleryItem = function(id) {
     const item = Utils.getItems(GALLERY_KEY).find(i => i.id === id);
     if (!item) return;
+    if (window.SHReader && window.SHReader.openGallery) {
+        window.SHReader.openGallery(item);
+        return;
+    }
 
     const title = item.title || item.caption || 'Untitled';
     const desc = (item.description || '').replace(/\\n/g, '\n').trim();

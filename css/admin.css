@@ -39,6 +39,7 @@
     position: absolute;
     border-radius: 50%;
     animation: loginFloat 16s ease-in-out infinite;
+    will-change: transform;
 }
 .login-aurora span:nth-child(1) {
     width: 420px; height: 420px;
@@ -83,7 +84,6 @@
     padding: 1px;
     background: linear-gradient(120deg, rgba(56,189,248,.8), rgba(34,211,238,.5), rgba(99,102,241,.55), rgba(168,85,247,.7), rgba(56,189,248,.8));
     background-size: 300% 100%;
-    animation: loginRgb 9s linear infinite;
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
             mask-composite: exclude;
@@ -105,6 +105,7 @@
     transform: rotate(18deg);
     animation: loginSheen 12s ease-in-out infinite;
     pointer-events: none;
+    will-change: transform, opacity;
 }
 @keyframes loginSheen {
     0%, 52% { transform: translateX(-30%) rotate(18deg); opacity: 0; }
@@ -150,6 +151,7 @@
     border-radius: 50%;
     border: 1px dashed rgba(125,211,252,.45);
     animation: loginSpin 16s linear infinite;
+    will-change: transform;
 }
 .login-emblem-ring.ring-2 {
     inset: -9px;

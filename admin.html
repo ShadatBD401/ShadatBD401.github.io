@@ -1027,6 +1027,37 @@
     <!-- Toast Container -->
     <div class="toast-container" id="toastContainer"></div>
     
+    <!-- Reading mode (blog-post style single-scroll reader) -->
+    <div class="reader-overlay" id="readerOverlay" aria-hidden="true" role="dialog" aria-modal="true">
+        <div class="reader-shell">
+            <header class="reader-bar">
+                <button type="button" class="reader-back" data-reader-close>
+                    <i class="fas fa-arrow-left"></i><span>Back</span>
+                </button>
+                <span class="reader-context" id="readerContext"></span>
+                <div class="reader-actions">
+                    <a class="reader-ext" id="readerExternal" href="#" target="_blank" rel="noopener" hidden>
+                        <i class="fas fa-external-link-alt"></i><span>Open source</span>
+                    </a>
+                    <button type="button" class="reader-share" id="readerShare">
+                        <i class="fas fa-arrow-up-from-bracket"></i><span>Share</span>
+                    </button>
+                    <button type="button" class="reader-close" data-reader-close aria-label="Close reading mode">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </header>
+            <div class="reader-scroll" id="readerScroll">
+                <article class="reader-article" id="readerArticle"></article>
+                <footer class="reader-foot">
+                    <button type="button" class="btn btn-outline btn-sm" data-reader-close>
+                        <i class="fas fa-arrow-left"></i> Back
+                    </button>
+                </footer>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal -->
     <div class="modal-overlay" id="modalOverlay">
         <div class="modal" id="modal">
@@ -1050,6 +1081,7 @@
     <script src="js/tickets.js"></script>
     <script src="js/blog.js"></script>
     <script src="js/features.js"></script>
+    <script src="js/reader.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
     <script src="js/photo-editor.js"></script>
     <script src="js/admin.js"></script>
