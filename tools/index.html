@@ -167,55 +167,83 @@
                             <div class="speed-gauge">
                                 <svg class="speed-arc" viewBox="0 0 320 320" aria-hidden="true">
                                     <defs>
-                                        <linearGradient id="speedGrad" x1="0" y1="1" x2="1" y2="1">
+                                        <radialGradient id="speedCore" cx="50%" cy="50%" r="58%">
+                                            <stop offset="0%" stop-color="#1b0b3a"/>
+                                            <stop offset="46%" stop-color="#0a1b4a"/>
+                                            <stop offset="100%" stop-color="#020617"/>
+                                        </radialGradient>
+                                        <radialGradient id="speedSwirl" cx="50%" cy="48%" r="46%">
+                                            <stop offset="0%" stop-color="#f0abfc" stop-opacity=".9"/>
+                                            <stop offset="28%" stop-color="#c026d3" stop-opacity=".55"/>
+                                            <stop offset="62%" stop-color="#7c3aed" stop-opacity=".25"/>
+                                            <stop offset="100%" stop-color="#7c3aed" stop-opacity="0"/>
+                                        </radialGradient>
+                                        <linearGradient id="speedBandGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                                            <stop offset="0%" stop-color="#38bdf8"/>
+                                            <stop offset="50%" stop-color="#22d3ee"/>
+                                            <stop offset="100%" stop-color="#60a5fa"/>
+                                        </linearGradient>
+                                        <linearGradient id="speedDlGrad" x1="0%" y1="100%" x2="100%" y2="0%">
                                             <stop offset="0%" stop-color="#ff8a3d"/>
-                                            <stop offset="36%" stop-color="#ff4d2e"/>
-                                            <stop offset="70%" stop-color="#ef4444"/>
-                                            <stop offset="100%" stop-color="#dc2626"/>
+                                            <stop offset="48%" stop-color="#ff3b6b"/>
+                                            <stop offset="100%" stop-color="#ff4fa3"/>
                                         </linearGradient>
-                                        <linearGradient id="speedNeedleGrad" x1="0" y1="0" x2="1" y2="0">
-                                            <stop offset="0%" stop-color="#ffffff"/>
-                                            <stop offset="100%" stop-color="#e0f2fe"/>
+                                        <linearGradient id="speedUpGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                                            <stop offset="0%" stop-color="#34d399"/>
+                                            <stop offset="55%" stop-color="#22d3ee"/>
+                                            <stop offset="100%" stop-color="#60a5fa"/>
                                         </linearGradient>
-                                        <radialGradient id="speedCore" cx="50%" cy="48%" r="55%">
-                                            <stop offset="0%" stop-color="rgba(34,211,238,.38)"/>
-                                            <stop offset="38%" stop-color="rgba(37,99,235,.2)"/>
-                                            <stop offset="100%" stop-color="rgba(2,6,14,.97)"/>
-                                        </radialGradient>
-                                        <radialGradient id="speedCenterOrb" cx="50%" cy="50%" r="50%">
-                                            <stop offset="0%" stop-color="#ecfeff"/>
-                                            <stop offset="42%" stop-color="#22d3ee"/>
-                                            <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0"/>
-                                        </radialGradient>
-                                        <radialGradient id="speedHub" cx="38%" cy="34%" r="72%">
-                                            <stop offset="0%" stop-color="#ecfeff"/>
-                                            <stop offset="48%" stop-color="#22d3ee"/>
-                                            <stop offset="100%" stop-color="#0891b2"/>
+                                        <radialGradient id="speedMiniBg" cx="50%" cy="45%" r="60%">
+                                            <stop offset="0%" stop-color="#1a0b3c"/>
+                                            <stop offset="65%" stop-color="#0a1233"/>
+                                            <stop offset="100%" stop-color="#030617"/>
                                         </radialGradient>
                                     </defs>
-                                    <circle cx="160" cy="160" r="156" class="speed-ring-outer"/>
-                                    <circle cx="160" cy="160" r="151" class="speed-ring" pathLength="180"/>
-                                    <circle cx="160" cy="160" r="139" fill="url(#speedCore)" class="speed-face"/>
-                                    <circle cx="160" cy="160" r="112" class="speed-ring-inner"/>
-                                    <circle cx="160" cy="160" r="66" class="speed-ring-core"/>
-                                    <circle cx="160" cy="160" r="34" fill="url(#speedCenterOrb)" class="speed-core-orb"/>
-                                    <path class="speed-track" d="M 66.66 253.34 A 132 132 0 1 1 253.34 253.34"/>
-                                    <path class="speed-redline" d="M 308.15 136.54 A 150 150 0 0 1 266.07 266.07"/>
-                                    <path class="speed-glow" id="speedArcGlow" pathLength="100"
-                                          d="M 66.66 253.34 A 132 132 0 1 1 253.34 253.34"/>
-                                    <path class="speed-fill" id="speedArc" pathLength="100"
-                                          d="M 66.66 253.34 A 132 132 0 1 1 253.34 253.34"/>
-                                    <line id="speedNeedleHot" class="speed-needle-hot" x1="155.76" y1="164.24" x2="66.66" y2="253.34"/>
-                                    <line id="speedNeedle" class="speed-needle" x1="155.76" y1="164.24" x2="66.66" y2="253.34"/>
+                                    <circle cx="160" cy="160" r="150" class="speed-halo"/>
+                                    <circle cx="160" cy="160" r="144" class="speed-red-ring" pathLength="120"/>
+                                    <circle cx="160" cy="160" r="133" fill="url(#speedCore)" class="speed-face"/>
+                                    <circle cx="160" cy="160" r="133" fill="url(#speedSwirl)" class="speed-face-swirl"/>
+                                    <circle cx="160" cy="160" r="132" class="speed-face-rim"/>
+                                    <path class="speed-band-glow" pathLength="100"
+                                          d="M 71.61 248.39 A 125 125 0 1 1 248.39 248.39"/>
+                                    <path class="speed-band" pathLength="100"
+                                          d="M 71.61 248.39 A 125 125 0 1 1 248.39 248.39"/>
+                                    <circle cx="160" cy="160" r="119" class="speed-track"/>
+                                    <path class="speed-glow speed-glow-dl" id="speedArcGlow" pathLength="100"
+                                          d="M 75.85 244.15 A 119 119 0 1 1 244.15 244.15"/>
+                                    <path class="speed-fill speed-fill-dl" id="speedArc" pathLength="100"
+                                          d="M 75.85 244.15 A 119 119 0 1 1 244.15 244.15"/>
                                     <g id="speedTicks"></g>
-                                    <circle cx="160" cy="160" r="11" fill="url(#speedHub)" class="speed-hub"/>
+                                    <g id="speedHandDl" class="speed-hand speed-hand-dl">
+                                        <line class="speed-needle-hot speed-needle-hot-dl" x1="171.31" y1="148.69" x2="75.85" y2="244.15"/>
+                                        <line class="speed-needle speed-needle-dl" x1="171.31" y1="148.69" x2="75.85" y2="244.15"/>
+                                    </g>
+                                    <circle cx="160" cy="160" r="14" class="speed-hub"/>
+                                    <circle cx="160" cy="160" r="4" class="speed-hub-dot"/>
+                                    <g class="speed-mini" id="speedMini">
+                                        <circle cx="160" cy="268" r="34" class="speed-mini-bg"/>
+                                        <circle cx="160" cy="268" r="31" class="speed-mini-ring"/>
+                                        <circle cx="160" cy="268" r="25" class="speed-mini-track"/>
+                                        <path class="speed-mini-glow" id="speedMiniArcGlow" pathLength="100"
+                                              d="M 142.32 285.68 A 25 25 0 1 1 177.68 285.68"/>
+                                        <path class="speed-mini-fill" id="speedMiniArc" pathLength="100"
+                                              d="M 142.32 285.68 A 25 25 0 1 1 177.68 285.68"/>
+                                        <g id="speedTicksMini"></g>
+                                        <g id="speedHandUp" class="speed-hand speed-hand-up">
+                                            <line class="speed-needle-mini-hot" x1="166.36" y1="261.64" x2="143.03" y2="284.97"/>
+                                            <line class="speed-needle-mini" x1="166.36" y1="261.64" x2="143.03" y2="284.97"/>
+                                        </g>
+                                        <circle cx="160" cy="268" r="6" class="speed-hub-mini"/>
+                                        <circle cx="160" cy="268" r="2.2" class="speed-hub-mini-dot"/>
+                                    </g>
                                 </svg>
-                                <div class="speed-readout">
-                                    <div class="speed-value" id="speedValue">0</div>
-                                    <div class="speed-unit">Mbps</div>
-                                    <div class="speed-phase" id="speedPhase">Ready</div>
-                                </div>
-                                <span class="speed-dot" id="speedDot" style="left:20.83%;top:79.17%"></span>
+                                <span class="speed-dot speed-dot-dl" id="speedDotDl" style="left:23.70%;top:76.30%"></span>
+                                <span class="speed-dot speed-dot-up" id="speedDotUp" style="left:44.697%;top:89.053%"></span>
+                            </div>
+                            <div class="speed-readout">
+                                <div class="speed-value" id="speedValue">0</div>
+                                <div class="speed-unit">Mbps</div>
+                                <div class="speed-phase" id="speedPhase">Ready</div>
                             </div>
                             <div class="speed-progress"><span id="speedBar"></span></div>
                         </div>

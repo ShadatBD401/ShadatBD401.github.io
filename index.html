@@ -883,59 +883,81 @@
                             <div class="mspeed-gauge">
                                 <svg class="mspeed-arc" viewBox="0 0 320 320" aria-hidden="true">
                                     <defs>
-                                        <linearGradient id="mspeedGrad" x1="0" y1="1" x2="1" y2="1">
-                                            <stop offset="0%" stop-color="#ff8a3d"/>
-                                            <stop offset="36%" stop-color="#ff4d2e"/>
-                                            <stop offset="70%" stop-color="#ef4444"/>
-                                            <stop offset="100%" stop-color="#dc2626"/>
-                                        </linearGradient>
-                                        <linearGradient id="mspeedNeedleGrad" x1="0" y1="0" x2="1" y2="0">
-                                            <stop offset="0%" stop-color="#ffffff"/>
-                                            <stop offset="100%" stop-color="#e0f2fe"/>
-                                        </linearGradient>
-                                        <radialGradient id="mspeedCore" cx="50%" cy="48%" r="55%">
-                                            <stop offset="0%" stop-color="rgba(34,211,238,.4)"/>
-                                            <stop offset="38%" stop-color="rgba(37,99,235,.2)"/>
-                                            <stop offset="100%" stop-color="rgba(2,6,14,.97)"/>
+                                        <radialGradient id="mspeedFaceGrad" cx="50%" cy="46%" r="62%">
+                                            <stop offset="0%" stop-color="#10357a"/>
+                                            <stop offset="46%" stop-color="#0a2152"/>
+                                            <stop offset="80%" stop-color="#071638"/>
+                                            <stop offset="100%" stop-color="#040d22"/>
                                         </radialGradient>
-                                        <radialGradient id="mspeedCenterOrb" cx="50%" cy="50%" r="50%">
-                                            <stop offset="0%" stop-color="#ecfeff"/>
-                                            <stop offset="42%" stop-color="#22d3ee"/>
+                                        <radialGradient id="mspeedInnerCore" cx="50%" cy="50%" r="58%">
+                                            <stop offset="0%" stop-color="#0b2452"/>
+                                            <stop offset="62%" stop-color="#06122c"/>
+                                            <stop offset="100%" stop-color="#030a1b"/>
+                                        </radialGradient>
+                                        <radialGradient id="mspeedInnerGlow" cx="50%" cy="48%" r="55%">
+                                            <stop offset="0%" stop-color="#22d3ee" stop-opacity=".24"/>
+                                            <stop offset="55%" stop-color="#0ea5e9" stop-opacity=".08"/>
                                             <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0"/>
                                         </radialGradient>
-                                        <radialGradient id="mspeedHub" cx="38%" cy="34%" r="72%">
-                                            <stop offset="0%" stop-color="#ecfeff"/>
-                                            <stop offset="48%" stop-color="#22d3ee"/>
-                                            <stop offset="100%" stop-color="#0891b2"/>
+                                        <radialGradient id="mspeedHubGrad" cx="38%" cy="32%" r="72%">
+                                            <stop offset="0%" stop-color="#ffffff"/>
+                                            <stop offset="38%" stop-color="#bdf5ff"/>
+                                            <stop offset="72%" stop-color="#22d3ee"/>
+                                            <stop offset="100%" stop-color="#0284c7"/>
                                         </radialGradient>
+                                        <linearGradient id="mspeedDlGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                                            <stop offset="0%" stop-color="#ffb347"/>
+                                            <stop offset="42%" stop-color="#ff7a2f"/>
+                                            <stop offset="76%" stop-color="#ff3b30"/>
+                                            <stop offset="100%" stop-color="#ff2d55"/>
+                                        </linearGradient>
+                                        <linearGradient id="mspeedUpGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                                            <stop offset="0%" stop-color="#34d399"/>
+                                            <stop offset="55%" stop-color="#22d3ee"/>
+                                            <stop offset="100%" stop-color="#60a5fa"/>
+                                        </linearGradient>
                                     </defs>
-                                    <circle cx="160" cy="160" r="156" class="mspeed-bezel"/>
-                                    <circle cx="160" cy="160" r="151" class="mspeed-segring" pathLength="180"/>
-                                    <circle cx="160" cy="160" r="139" fill="url(#mspeedCore)" class="mspeed-face"/>
-                                    <circle cx="160" cy="160" r="112" class="mspeed-ring-inner"/>
-                                    <circle cx="160" cy="160" r="66" class="mspeed-ring-core"/>
-                                    <circle cx="160" cy="160" r="34" fill="url(#mspeedCenterOrb)" class="mspeed-core-orb"/>
-                                    <path class="mspeed-track" d="M 66.66 253.34 A 132 132 0 1 1 253.34 253.34"/>
-                                    <path class="mspeed-redline" d="M 308.15 136.54 A 150 150 0 0 1 266.07 266.07"/>
-                                    <path class="mspeed-glow" id="mspeedArcGlow" pathLength="100"
-                                          d="M 66.66 253.34 A 132 132 0 1 1 253.34 253.34"/>
-                                    <path class="mspeed-fill" id="mspeedArc" pathLength="100"
-                                          d="M 66.66 253.34 A 132 132 0 1 1 253.34 253.34"/>
-                                    <line id="mspeedNeedleHot" class="mspeed-needle-hot" x1="155.76" y1="164.24" x2="66.66" y2="253.34"/>
-                                    <line id="mspeedNeedle" class="mspeed-needle" x1="155.76" y1="164.24" x2="66.66" y2="253.34"/>
+                                    <circle cx="160" cy="160" r="154" class="mspeed-halo"/>
+                                    <circle cx="160" cy="160" r="147" class="mspeed-dashring"/>
+                                    <path class="mspeed-redline" d="M 306.93 164.62 A 147 147 0 0 1 263.94 263.94"/>
+                                    <path class="mspeed-glow mspeed-glow-dl" id="mspeedArcDlGlow" pathLength="100"
+                                          d="M 56.06 263.94 A 147 147 0 1 1 263.94 263.94"/>
+                                    <path class="mspeed-fill mspeed-fill-dl" id="mspeedArcDl" pathLength="100"
+                                          d="M 56.06 263.94 A 147 147 0 1 1 263.94 263.94"/>
+                                    <circle cx="160" cy="160" r="140" fill="url(#mspeedFaceGrad)" class="mspeed-face"/>
+                                    <circle cx="160" cy="160" r="139" class="mspeed-face-rim"/>
+                                    <circle cx="160" cy="160" r="133" class="mspeed-guide"/>
+                                    <circle cx="160" cy="160" r="110" class="mspeed-guide"/>
+                                    <circle cx="160" cy="160" r="102" class="mspeed-track-up"/>
+                                    <path class="mspeed-glow mspeed-glow-up" id="mspeedArcUpGlow" pathLength="100"
+                                          d="M 87.88 232.12 A 102 102 0 1 1 232.12 232.12"/>
+                                    <path class="mspeed-fill mspeed-fill-up" id="mspeedArcUp" pathLength="100"
+                                          d="M 87.88 232.12 A 102 102 0 1 1 232.12 232.12"/>
+                                    <circle cx="160" cy="160" r="72" fill="url(#mspeedInnerCore)" class="mspeed-inner-core"/>
+                                    <circle cx="160" cy="160" r="72" fill="url(#mspeedInnerGlow)" class="mspeed-inner-glow"/>
+                                    <circle cx="160" cy="160" r="71" class="mspeed-inner-rim"/>
                                     <g id="mspeedTicks"></g>
-                                    <circle cx="160" cy="160" r="11" fill="url(#mspeedHub)" class="mspeed-hub"/>
+                                    <g id="mspeedHandDl" class="mspeed-hand mspeed-hand-dl">
+                                        <line class="mspeed-needle-hot mspeed-needle-hot-dl" x1="167.78" y1="152.22" x2="69.49" y2="250.51"/>
+                                        <line class="mspeed-needle mspeed-needle-dl" x1="167.78" y1="152.22" x2="69.49" y2="250.51"/>
+                                        <line class="mspeed-needle-core mspeed-needle-core-dl" x1="167.78" y1="152.22" x2="69.49" y2="250.51"/>
+                                    </g>
+                                    <g id="mspeedHandUp" class="mspeed-hand mspeed-hand-up">
+                                        <line class="mspeed-needle-hot mspeed-needle-hot-up" x1="166.36" y1="153.64" x2="87.88" y2="232.12"/>
+                                        <line class="mspeed-needle mspeed-needle-up" x1="166.36" y1="153.64" x2="87.88" y2="232.12"/>
+                                        <line class="mspeed-needle-core mspeed-needle-core-up" x1="166.36" y1="153.64" x2="87.88" y2="232.12"/>
+                                    </g>
+                                    <circle cx="160" cy="160" r="19" class="mspeed-hub-glow"/>
+                                    <circle cx="160" cy="160" r="11.5" class="mspeed-hub" fill="url(#mspeedHubGrad)"/>
+                                    <circle cx="160" cy="160" r="4.2" class="mspeed-hub-dot"/>
                                 </svg>
                                 <div class="mspeed-center">
-                                    <div class="mspeed-odometer">
-                                        <i class="fas fa-caret-left"></i>
-                                        <b id="mspeedValue">0</b>
-                                        <i class="fas fa-caret-right"></i>
-                                    </div>
+                                    <b id="mspeedValue">0</b>
                                     <span class="mspeed-unit">Mbps</span>
                                     <span class="mspeed-phase" id="mspeedPhase">Ready</span>
                                 </div>
-                                <span class="mspeed-dot" id="mspeedDot" style="left:20.83%;top:79.17%"></span>
+                                <span class="mspeed-dot mspeed-dot-dl" id="mspeedDotDl" style="left:21.716%;top:78.284%"></span>
+                                <span class="mspeed-dot mspeed-dot-up" id="mspeedDotUp" style="left:27.461%;top:72.539%"></span>
                             </div>
                         </div>
 

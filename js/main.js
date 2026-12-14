@@ -214,6 +214,14 @@ function initNavigation() {
     // Mobile menu toggle
     if (mobileMenuBtn) {
         mobileMenuBtn.addEventListener('click', () => {
+            if (navMenu && !navMenu.classList.contains('open')) {
+                let i = 0;
+                navMenu.querySelectorAll('.nav-link').forEach(link => {
+                    if (window.getComputedStyle(link).display !== 'none') {
+                        link.style.setProperty('--nav-i', i++);
+                    }
+                });
+            }
             mobileMenuBtn.classList.toggle('active');
             navMenu?.classList.toggle('open');
         });
@@ -1735,11 +1743,14 @@ function applySiteLayout() {
 
     const valueEl = document.getElementById('mspeedValue');
     const phaseEl = document.getElementById('mspeedPhase');
-    const arcEl = document.getElementById('mspeedArc');
-    const arcGlowEl = document.getElementById('mspeedArcGlow');
-    const dotEl = document.getElementById('mspeedDot');
-    const needleEl = document.getElementById('mspeedNeedle');
-    const needleHotEl = document.getElementById('mspeedNeedleHot');
+    const arcDlEl = document.getElementById('mspeedArcDl');
+    const arcDlGlowEl = document.getElementById('mspeedArcDlGlow');
+    const arcUpEl = document.getElementById('mspeedArcUp');
+    const arcUpGlowEl = document.getElementById('mspeedArcUpGlow');
+    const dotDlEl = document.getElementById('mspeedDotDl');
+    const dotUpEl = document.getElementById('mspeedDotUp');
+    const handDlEl = document.getElementById('mspeedHandDl');
+    const handUpEl = document.getElementById('mspeedHandUp');
     const gearEl = document.getElementById('mspeedGear');
     const ticksEl = document.getElementById('mspeedTicks');
     const gaugeBox = document.querySelector('.mspeed-gauge');
@@ -1757,6 +1768,7 @@ function applySiteLayout() {
     let ctrl = null;
     let racing = false;
     let lastShake = -1;
+    let activeHand = 'none';
 
     const fmt = n => {
         const v = Number(n) || 0;
@@ -1764,9 +1776,13 @@ function applySiteLayout() {
     };
 
     const GEAR_BY_PHASE = { Ready: 'N', Latency: '1', Download: '2', Upload: '3', Done: 'D', Stopped: 'P', Error: 'E' };
+    const HAND_BY_PHASE = { Ready: 'none', Latency: 'dl', Download: 'dl', Upload: 'up', Done: 'done', Stopped: 'done', Error: 'done' };
     function setPhase(text) {
         if (phaseEl) phaseEl.textContent = text;
         if (gearEl) gearEl.textContent = GEAR_BY_PHASE[text] || 'N';
+        const hand = HAND_BY_PHASE[text] || 'none';
+        if (gaugeBox) gaugeBox.dataset.hand = hand;
+        activeHand = hand === 'up' ? 'up' : hand === 'dl' ? 'dl' : 'none';
     }
     function setMsg(text, cls) {
         if (!msgEl) return;
@@ -1785,11 +1801,12 @@ function applySiteLayout() {
     function resetStats() {
         ['ping', 'jitter', 'down', 'up'].forEach(n => setStat(n, '–'));
     }
-    // Circular cockpit dial geometry (viewBox 320x320, 270° sweep from 135°).
+    // Circular dial geometry (viewBox 320x320, 270° sweep from 135°).
     const GAUGE_C = 160;
-    const GAUGE_R = 132;
     const GAUGE_START = 135;
     const GAUGE_SWEEP = 270;
+    const DL_R = 128;
+    const UP_R = 102;
 
     function gaugePoint(pct, radius) {
         const angle = (GAUGE_START + pct * GAUGE_SWEEP) * Math.PI / 180;
@@ -1803,24 +1820,23 @@ function applySiteLayout() {
         if (!ticksEl) return;
         const NS = 'http://www.w3.org/2000/svg';
         const frag = document.createDocumentFragment();
-        for (let i = 0; i <= 45; i++) {
-            const pct = i / 45;
-            const major = i % 5 === 0;
-            const outer = gaugePoint(pct, major ? 141 : 138);
-            const inner = gaugePoint(pct, major ? 123 : 126);
+        for (let i = 0; i <= 36; i++) {
+            const pct = i / 36;
+            const major = i % 4 === 0;
+            const inner = gaugePoint(pct, major ? 110 : 118);
+            const outer = gaugePoint(pct, major ? 133 : 130);
             const line = document.createElementNS(NS, 'line');
             line.setAttribute('x1', inner.x.toFixed(2));
             line.setAttribute('y1', inner.y.toFixed(2));
             line.setAttribute('x2', outer.x.toFixed(2));
             line.setAttribute('y2', outer.y.toFixed(2));
-            line.setAttribute('stroke-width', major ? '2' : '1.1');
-            line.setAttribute('opacity', major ? '0.95' : '0.55');
+            line.setAttribute('stroke-width', major ? '2.4' : '1.1');
+            line.setAttribute('opacity', major ? '0.95' : '0.5');
             line.setAttribute('class', 'mspeed-tickline');
             frag.appendChild(line);
         }
         for (let n = 0; n <= 9; n++) {
-            const pct = n / 9;
-            const p = gaugePoint(pct, 102);
+            const p = gaugePoint(n / 9, 86);
             const text = document.createElementNS(NS, 'text');
             text.setAttribute('x', p.x.toFixed(2));
             text.setAttribute('y', p.y.toFixed(2));
@@ -1831,8 +1847,7 @@ function applySiteLayout() {
         ticksEl.replaceChildren(frag);
     }
 
-    let gaugePct = 0;
-    let gaugeTarget = 0;
+    const gauge = { dl: { pct: 0, target: 0 }, up: { pct: 0, target: 0 } };
     let gaugeRaf = 0;
     let gaugeLast = 0;
 
@@ -1845,62 +1860,85 @@ function applySiteLayout() {
         gaugeBox.classList.toggle('is-racing', amp > 0.08);
     }
 
-    function renderGauge(pct) {
-        const offset = String(100 - pct * 100);
-        if (arcEl) arcEl.style.strokeDashoffset = offset;
-        if (arcGlowEl) arcGlowEl.style.strokeDashoffset = offset;
-        const pt = gaugePoint(pct, GAUGE_R);
-        if (dotEl) {
-            dotEl.style.left = (pt.x / 320 * 100).toFixed(3) + '%';
-            dotEl.style.top = (pt.y / 320 * 100).toFixed(3) + '%';
+    function renderHand(hand) {
+        const st = gauge[hand];
+        const isDl = hand === 'dl';
+        const offset = String(100 - st.pct * 100);
+        const arc = isDl ? arcDlEl : arcUpEl;
+        const glow = isDl ? arcDlGlowEl : arcUpGlowEl;
+        const arcVis = st.pct > 0.0005 ? '' : 'hidden';
+        if (arc) { arc.style.strokeDashoffset = offset; arc.style.visibility = arcVis; }
+        if (glow) { glow.style.strokeDashoffset = offset; glow.style.visibility = arcVis; }
+        const pt = gaugePoint(st.pct, isDl ? DL_R : UP_R);
+        const dot = isDl ? dotDlEl : dotUpEl;
+        if (dot) {
+            dot.style.left = (pt.x / 320 * 100).toFixed(3) + '%';
+            dot.style.top = (pt.y / 320 * 100).toFixed(3) + '%';
         }
-        if (needleEl || needleHotEl) {
-            const tail = gaugePoint(pct, 5);
-            const tip = gaugePoint(pct, GAUGE_R);
-            [needleEl, needleHotEl].forEach(line => {
-                if (!line) return;
-                line.setAttribute('x1', tail.x.toFixed(2));
-                line.setAttribute('y1', tail.y.toFixed(2));
-                line.setAttribute('x2', tip.x.toFixed(2));
-                line.setAttribute('y2', tip.y.toFixed(2));
-            });
-        }
-        const amp = racing && pct > 0.06 ? Math.min(1.6, (pct - 0.04) * 2.2) : 0;
+        const grip = isDl ? handDlEl : handUpEl;
+        if (grip) grip.setAttribute('transform', `rotate(${(st.pct * GAUGE_SWEEP).toFixed(2)} ${GAUGE_C} ${GAUGE_C})`);
+    }
+
+    function renderGauge() {
+        renderHand('dl');
+        renderHand('up');
+        const activePct = activeHand === 'up' ? gauge.up.pct : activeHand === 'dl' ? gauge.dl.pct : 0;
+        const amp = racing && activePct > 0.06 ? Math.min(1.6, (activePct - 0.04) * 2.2) : 0;
         setShake(amp);
     }
 
-    // Next frame: move along the arc by recomputing x/y from the interpolated percentage.
+    // Next frame: tween both hands independently toward their targets.
     function animateGauge(now) {
         gaugeRaf = 0;
         const dt = gaugeLast ? Math.min(64, now - gaugeLast) : 16.67;
         gaugeLast = now;
         const k = 1 - Math.pow(1 - 0.16, dt / 16.67);
-        gaugePct += (gaugeTarget - gaugePct) * k;
-        if (Math.abs(gaugeTarget - gaugePct) < 0.0004) {
-            gaugePct = gaugeTarget;
-            renderGauge(gaugePct);
-            return;
-        }
-        renderGauge(gaugePct);
-        gaugeRaf = requestAnimationFrame(animateGauge);
+        let moving = false;
+        ['dl', 'up'].forEach(hand => {
+            const st = gauge[hand];
+            const diff = st.target - st.pct;
+            if (Math.abs(diff) < 0.0004) {
+                st.pct = st.target;
+            } else {
+                st.pct += diff * k;
+                moving = true;
+            }
+        });
+        renderGauge();
+        if (moving) gaugeRaf = requestAnimationFrame(animateGauge);
     }
 
-    function setGauge(mbps, immediate = false) {
+    function setHandSpeed(hand, mbps, immediate = false) {
         const v = Math.max(0, Number(mbps) || 0);
         if (valueEl) valueEl.textContent = v > 0 ? fmt(v) : '0';
         const pct = Math.max(0, Math.min(1, Math.log10(1 + v) / 3));
-        gaugeTarget = pct;
+        const st = gauge[hand];
+        st.target = pct;
         if (immediate) {
             if (gaugeRaf) { cancelAnimationFrame(gaugeRaf); gaugeRaf = 0; }
-            gaugePct = pct;
+            st.pct = pct;
             gaugeLast = 0;
-            renderGauge(pct);
+            renderGauge();
             return;
         }
         if (!gaugeRaf) {
             gaugeLast = 0;
             gaugeRaf = requestAnimationFrame(animateGauge);
         }
+    }
+
+    function resetHand(hand) {
+        const st = gauge[hand];
+        st.pct = 0;
+        st.target = 0;
+    }
+
+    function resetGauge() {
+        if (gaugeRaf) { cancelAnimationFrame(gaugeRaf); gaugeRaf = 0; }
+        resetHand('dl');
+        resetHand('up');
+        if (valueEl) valueEl.textContent = '0';
+        renderGauge();
     }
 
     async function measureLatency() {
@@ -1936,32 +1974,77 @@ function applySiteLayout() {
                 if (chunk.done) break;
                 received += chunk.value ? chunk.value.length : 0;
                 const secs = (performance.now() - t0) / 1000;
-                if (secs > 0.15) setGauge((received * 8) / secs / 1e6);
+                if (secs > 0.15) setHandSpeed('dl', (received * 8) / secs / 1e6);
             }
         } else {
             received = (await res.arrayBuffer()).byteLength;
         }
         const secs = Math.max((performance.now() - t0) / 1000, 0.001);
         const mbps = (received * 8) / secs / 1e6;
-        setGauge(mbps);
+        setHandSpeed('dl', mbps, true);
         setStat('down', fmt(mbps), 'done');
         return mbps;
+    }
+
+    function uploadWithProgress(payload, onProgress) {
+        return new Promise((resolve, reject) => {
+            const xhr = new XMLHttpRequest();
+            let settled = false;
+            const finish = (fn, value) => {
+                if (settled) return;
+                settled = true;
+                if (ctrl && ctrl.signal) ctrl.signal.removeEventListener('abort', onAbort);
+                fn(value);
+            };
+            const onAbort = () => { try { xhr.abort(); } catch (e) {} };
+            if (ctrl && ctrl.signal) {
+                if (ctrl.signal.aborted) return reject(new DOMException('Aborted', 'AbortError'));
+                ctrl.signal.addEventListener('abort', onAbort, { once: true });
+            }
+            xhr.open('POST', UP_URL + '?t=' + Date.now(), true);
+            xhr.upload.onprogress = e => {
+                if (e && e.loaded > 0 && onProgress) onProgress(e.loaded);
+            };
+            xhr.onload = () => {
+                if (xhr.status >= 200 && xhr.status < 300) finish(resolve, xhr.response);
+                else finish(reject, new Error('Upload endpoint returned ' + xhr.status));
+            };
+            xhr.onerror = () => finish(reject, new Error('Upload request failed'));
+            xhr.onabort = () => finish(reject, new DOMException('Aborted', 'AbortError'));
+            xhr.ontimeout = () => finish(reject, new Error('Upload timed out'));
+            xhr.send(payload);
+        });
     }
 
     async function measureUpload() {
         setPhase('Upload');
         setStat('up', '…', 'active');
+        resetHand('up');
+        if (valueEl) valueEl.textContent = '0';
+        renderGauge();
         const bytes = 10 * 1024 * 1024;
         const payload = new Uint8Array(bytes);
         crypto.getRandomValues(payload.subarray(0, 65536));
         const t0 = performance.now();
-        const res = await fetch(UP_URL + '?t=' + Date.now(), {
-            method: 'POST', body: payload, cache: 'no-store', signal: ctrl.signal
-        });
-        await res.arrayBuffer().catch(() => {});
-        const secs = Math.max((performance.now() - t0) / 1000, 0.001);
-        const mbps = (bytes * 8) / secs / 1e6;
-        setGauge(mbps);
+        let mbps;
+        try {
+            await uploadWithProgress(payload, loaded => {
+                const secs = (performance.now() - t0) / 1000;
+                if (secs > 0.12) setHandSpeed('up', (loaded * 8) / secs / 1e6);
+            });
+            const secs = Math.max((performance.now() - t0) / 1000, 0.001);
+            mbps = (bytes * 8) / secs / 1e6;
+        } catch (err) {
+            if (err && err.name === 'AbortError') throw err;
+            const t1 = performance.now();
+            const res = await fetch(UP_URL + '?t=' + Date.now(), {
+                method: 'POST', body: payload, cache: 'no-store', signal: ctrl.signal
+            });
+            await res.arrayBuffer().catch(() => {});
+            const secs = Math.max((performance.now() - t1) / 1000, 0.001);
+            mbps = (bytes * 8) / secs / 1e6;
+        }
+        setHandSpeed('up', mbps);
         setStat('up', fmt(mbps), 'done');
         return mbps;
     }
@@ -1971,7 +2054,7 @@ function applySiteLayout() {
         running = true;
         ctrl = new AbortController();
         resetStats();
-        setGauge(0, true);
+        resetGauge();
         racing = true;
         start.disabled = true;
         start.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Testing…';
@@ -2004,7 +2087,7 @@ function applySiteLayout() {
     }
 
     buildGaugeTicks();
-    renderGauge(0);
+    renderGauge();
     start.addEventListener('click', run);
 })();
 

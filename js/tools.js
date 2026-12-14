@@ -298,8 +298,11 @@
         if (!start) return;
 
         const valEl = $('speedValue'), phaseEl = $('speedPhase'), barEl = $('speedBar');
-        const arcEl = $('speedArc'), arcGlowEl = $('speedArcGlow'), dotEl = $('speedDot'), ticksEl = $('speedTicks');
-        const needleEl = $('speedNeedle'), needleHotEl = $('speedNeedleHot');
+        const arcEl = $('speedArc'), arcGlowEl = $('speedArcGlow');
+        const miniArcEl = $('speedMiniArc'), miniArcGlowEl = $('speedMiniArcGlow');
+        const dotDlEl = $('speedDotDl'), dotUpEl = $('speedDotUp');
+        const handDlEl = $('speedHandDl'), handUpEl = $('speedHandUp');
+        const ticksEl = $('speedTicks'), miniTicksEl = $('speedTicksMini');
         const gaugeBox = document.querySelector('.speed-gauge');
         const statEls = { ping: $('statPing'), jitter: $('statJitter'), down: $('statDown'), up: $('statUp') };
         const msgEl = $('speedMsg');
@@ -310,46 +313,91 @@
         let lastResult = '';
         let racing = false;
         let lastShake = -1;
+        let activeHand = 'none';
 
-        const GCX = 160, GCY = 160, GR = 132, GAUGE_START = 135, GAUGE_SWEEP = 270;
+        const GCX = 160, GCY = 160, GAUGE_START = 135, GAUGE_SWEEP = 270;
+        const DL_R = 119, MINI_CX = 160, MINI_CY = 268, MINI_R = 25, UP_R = 24;
 
-        function gaugePoint(pct, radius) {
+        function gaugePoint(pct, radius, cx = GCX, cy = GCY) {
             const angle = (GAUGE_START + pct * GAUGE_SWEEP) * Math.PI / 180;
-            return { x: GCX + radius * Math.cos(angle), y: GCY + radius * Math.sin(angle) };
+            return { x: cx + radius * Math.cos(angle), y: cy + radius * Math.sin(angle) };
+        }
+
+        function arcBlock(p0, p1, radius) {
+            const a = gaugePoint(p0, radius), b = gaugePoint(p1, radius);
+            return `M ${a.x.toFixed(2)} ${a.y.toFixed(2)} A ${radius} ${radius} 0 0 1 ${b.x.toFixed(2)} ${b.y.toFixed(2)}`;
         }
 
         function buildGaugeTicks() {
             if (!ticksEl) return;
             const NS = 'http://www.w3.org/2000/svg';
             const frag = document.createDocumentFragment();
-            for (let i = 0; i <= 45; i++) {
-                const pct = i / 45;
-                const major = i % 5 === 0;
-                const inner = gaugePoint(pct, major ? 123 : 126);
-                const outer = gaugePoint(pct, major ? 141 : 138);
-                const line = document.createElementNS(NS, 'line');
-                line.setAttribute('x1', inner.x.toFixed(2));
-                line.setAttribute('y1', inner.y.toFixed(2));
-                line.setAttribute('x2', outer.x.toFixed(2));
-                line.setAttribute('y2', outer.y.toFixed(2));
-                line.setAttribute('stroke-width', major ? '2' : '1.1');
-                line.setAttribute('opacity', major ? '0.95' : '0.55');
-                line.setAttribute('class', 'speed-tickline');
-                frag.appendChild(line);
+            const add = (tag, attrs) => {
+                const el = document.createElementNS(NS, tag);
+                Object.keys(attrs).forEach(k => el.setAttribute(k, attrs[k]));
+                frag.appendChild(el);
+                return el;
+            };
+            for (let i = 0; i < 72; i++) {
+                const ang = i / 72 * Math.PI * 2;
+                const major = i % 6 === 0;
+                const r1 = major ? 138 : 140, r2 = major ? 149 : 147;
+                add('line', {
+                    x1: (GCX + r1 * Math.cos(ang)).toFixed(2), y1: (GCY + r1 * Math.sin(ang)).toFixed(2),
+                    x2: (GCX + r2 * Math.cos(ang)).toFixed(2), y2: (GCY + r2 * Math.sin(ang)).toFixed(2),
+                    'stroke-width': major ? '1.4' : '0.8', opacity: major ? '0.8' : '0.45',
+                    class: 'speed-ringtick'
+                });
             }
-            for (let n = 0; n <= 9; n++) {
-                const p = gaugePoint(n / 9, 102);
+            for (let i = 0; i < 7; i++) {
+                const p0 = 0.055 + i * 0.034;
+                add('path', { d: arcBlock(p0, p0 + 0.022, 110), class: 'speed-block-blue' });
+            }
+            for (let i = 0; i < 8; i++) {
+                const p0 = 0.70 + i * 0.034;
+                add('path', { d: arcBlock(p0, p0 + 0.022, 110), class: 'speed-block-red' });
+            }
+            for (let i = 0; i <= 48; i++) {
+                const pct = i / 48;
+                const major = i % 4 === 0;
+                const inner = gaugePoint(pct, major ? 96 : 99);
+                const outer = gaugePoint(pct, major ? 105 : 103);
+                add('line', {
+                    x1: inner.x.toFixed(2), y1: inner.y.toFixed(2),
+                    x2: outer.x.toFixed(2), y2: outer.y.toFixed(2),
+                    'stroke-width': major ? '1.7' : '0.9', opacity: major ? '0.85' : '0.4',
+                    class: 'speed-tickline'
+                });
+            }
+            for (let n = 0; n <= 12; n++) {
+                const val = (n + 1) * 10;
+                const p = gaugePoint(n / 12, 84);
                 const text = document.createElementNS(NS, 'text');
                 text.setAttribute('x', p.x.toFixed(2));
                 text.setAttribute('y', p.y.toFixed(2));
-                text.setAttribute('class', 'speed-ticklabel' + (n >= 8 ? ' hot' : ''));
-                text.textContent = String(n);
+                text.setAttribute('class', 'speed-ticklabel' + (val >= 100 ? ' hot' : ''));
+                text.textContent = String(val);
                 frag.appendChild(text);
             }
             ticksEl.replaceChildren(frag);
+
+            if (miniTicksEl) {
+                const mfrag = document.createDocumentFragment();
+                for (let n = 0; n <= 5; n++) {
+                    const p = gaugePoint(n / 5, 17.5, MINI_CX, MINI_CY);
+                    const text = document.createElementNS(NS, 'text');
+                    text.setAttribute('x', p.x.toFixed(2));
+                    text.setAttribute('y', p.y.toFixed(2));
+                    text.setAttribute('class', 'speed-mini-label');
+                    text.textContent = String(10 + n * 20);
+                    mfrag.appendChild(text);
+                }
+                miniTicksEl.replaceChildren(mfrag);
+            }
         }
 
-        let gaugePct = 0, gaugeTarget = 0, gaugeRaf = 0, gaugeLast = 0;
+        const gauge = { dl: { pct: 0, target: 0 }, up: { pct: 0, target: 0 } };
+        let gaugeRaf = 0, gaugeLast = 0;
 
         function setShake(amp) {
             if (!gaugeBox) return;
@@ -360,26 +408,32 @@
             gaugeBox.classList.toggle('is-racing', amp > 0.08);
         }
 
-        function renderGauge(pct) {
-            const offset = String(100 - pct * 100);
-            if (arcEl) arcEl.style.strokeDashoffset = offset;
-            if (arcGlowEl) arcGlowEl.style.strokeDashoffset = offset;
-            const p = gaugePoint(pct, GR);
-            if (dotEl) {
-                dotEl.style.left = (p.x / 320 * 100).toFixed(3) + '%';
-                dotEl.style.top = (p.y / 320 * 100).toFixed(3) + '%';
+        function renderGauge() {
+            const dl = gauge.dl.pct, up = gauge.up.pct;
+            const offsetDl = String(100 - dl * 100);
+            const dlVis = dl > 0.0005 ? '' : 'hidden';
+            if (arcEl) { arcEl.style.strokeDashoffset = offsetDl; arcEl.style.visibility = dlVis; }
+            if (arcGlowEl) { arcGlowEl.style.strokeDashoffset = offsetDl; arcGlowEl.style.visibility = dlVis; }
+            const p = gaugePoint(dl, DL_R);
+            if (dotDlEl) {
+                dotDlEl.style.left = (p.x / 320 * 100).toFixed(3) + '%';
+                dotDlEl.style.top = (p.y / 320 * 100).toFixed(3) + '%';
             }
-            if (needleEl || needleHotEl) {
-                const tail = gaugePoint(pct, 5);
-                [needleEl, needleHotEl].forEach(line => {
-                    if (!line) return;
-                    line.setAttribute('x1', tail.x.toFixed(2));
-                    line.setAttribute('y1', tail.y.toFixed(2));
-                    line.setAttribute('x2', p.x.toFixed(2));
-                    line.setAttribute('y2', p.y.toFixed(2));
-                });
+            if (handDlEl) handDlEl.setAttribute('transform', `rotate(${(dl * GAUGE_SWEEP).toFixed(2)} ${GCX} ${GCY})`);
+
+            const offsetUp = String(100 - up * 100);
+            const upVis = up > 0.0005 ? '' : 'hidden';
+            if (miniArcEl) { miniArcEl.style.strokeDashoffset = offsetUp; miniArcEl.style.visibility = upVis; }
+            if (miniArcGlowEl) { miniArcGlowEl.style.strokeDashoffset = offsetUp; miniArcGlowEl.style.visibility = upVis; }
+            const q = gaugePoint(up, UP_R, MINI_CX, MINI_CY);
+            if (dotUpEl) {
+                dotUpEl.style.left = (q.x / 320 * 100).toFixed(3) + '%';
+                dotUpEl.style.top = (q.y / 320 * 100).toFixed(3) + '%';
             }
-            const amp = racing && pct > 0.06 ? Math.min(1.6, (pct - 0.04) * 2.2) : 0;
+            if (handUpEl) handUpEl.setAttribute('transform', `rotate(${(up * GAUGE_SWEEP).toFixed(2)} ${MINI_CX} ${MINI_CY})`);
+
+            const activePct = activeHand === 'up' ? up : activeHand === 'dl' ? dl : 0;
+            const amp = racing && activePct > 0.06 ? Math.min(1.6, (activePct - 0.04) * 2.2) : 0;
             setShake(amp);
         }
 
@@ -388,31 +442,52 @@
             const dt = gaugeLast ? Math.min(64, now - gaugeLast) : 16.67;
             gaugeLast = now;
             const k = 1 - Math.pow(1 - 0.16, dt / 16.67);
-            gaugePct += (gaugeTarget - gaugePct) * k;
-            if (Math.abs(gaugeTarget - gaugePct) < 0.0004) {
-                gaugePct = gaugeTarget;
-                renderGauge(gaugePct);
-                return;
-            }
-            renderGauge(gaugePct);
-            gaugeRaf = requestAnimationFrame(animateGauge);
+            let moving = false;
+            ['dl', 'up'].forEach(hand => {
+                const st = gauge[hand];
+                const diff = st.target - st.pct;
+                if (Math.abs(diff) < 0.0004) {
+                    st.pct = st.target;
+                } else {
+                    st.pct += diff * k;
+                    moving = true;
+                }
+            });
+            renderGauge();
+            if (moving) gaugeRaf = requestAnimationFrame(animateGauge);
         }
 
-        function setGauge(mbps, immediate = false) {
+        function setHandSpeed(hand, mbps, immediate = false) {
             const v = Math.max(0, Number(mbps) || 0);
+            if (valEl) valEl.textContent = v >= 100 ? Math.round(v) : fmt(v);
             const pct = Math.max(0, Math.min(1, Math.log10(1 + v) / 3));
-            gaugeTarget = pct;
+            const st = gauge[hand];
+            st.target = pct;
             if (immediate) {
                 if (gaugeRaf) { cancelAnimationFrame(gaugeRaf); gaugeRaf = 0; }
-                gaugePct = pct;
+                st.pct = pct;
                 gaugeLast = 0;
-                renderGauge(pct);
+                renderGauge();
                 return;
             }
             if (!gaugeRaf) {
                 gaugeLast = 0;
                 gaugeRaf = requestAnimationFrame(animateGauge);
             }
+        }
+
+        function resetHand(hand) {
+            const st = gauge[hand];
+            st.pct = 0;
+            st.target = 0;
+        }
+
+        function resetGauge() {
+            if (gaugeRaf) { cancelAnimationFrame(gaugeRaf); gaugeRaf = 0; }
+            resetHand('dl');
+            resetHand('up');
+            if (valEl) valEl.textContent = '0';
+            renderGauge();
         }
 
         function stat(name, text, cls) {
@@ -429,12 +504,14 @@
             ['ping', 'jitter', 'down', 'up'].forEach(n => stat(n, '–'));
         }
 
-        function setPhase(text) { if (phaseEl) phaseEl.textContent = text; }
-        function setBar(pct) { if (barEl) barEl.style.width = Math.max(0, Math.min(100, pct)) + '%'; }
-        function setValue(mbps) {
-            if (valEl) valEl.textContent = mbps >= 100 ? Math.round(mbps) : fmt(mbps);
-            setGauge(mbps);
+        const HAND_BY_PHASE = { Ready: 'none', Latency: 'dl', Download: 'dl', Upload: 'up', Done: 'done', Stopped: 'done', Error: 'done' };
+        function setPhase(text) {
+            if (phaseEl) phaseEl.textContent = text;
+            const hand = HAND_BY_PHASE[text] || 'none';
+            if (gaugeBox) gaugeBox.dataset.hand = hand;
+            activeHand = hand === 'up' ? 'up' : hand === 'dl' ? 'dl' : 'none';
         }
+        function setBar(pct) { if (barEl) barEl.style.width = Math.max(0, Math.min(100, pct)) + '%'; }
 
         async function measureLatency() {
             setPhase('Latency');
@@ -473,7 +550,7 @@
                     const secs = (performance.now() - t0) / 1000;
                     if (secs > 0.15) {
                         const mbps = (received * 8) / secs / 1e6;
-                        setValue(mbps);
+                        setHandSpeed('dl', mbps);
                         setBar(10 + Math.min(55, (received / 25000000) * 55));
                     }
                 }
@@ -483,29 +560,77 @@
             }
             const secs = Math.max((performance.now() - t0) / 1000, 0.001);
             const mbps = (received * 8) / secs / 1e6;
-            setValue(mbps);
+            setHandSpeed('dl', mbps, true);
             setBar(65);
             stat('down', fmt(mbps, mbps >= 100 ? 0 : 1) + ' Mbps', 'done');
             return mbps;
         }
 
+        function uploadWithProgress(payload, onProgress) {
+            return new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                let settled = false;
+                const finish = (fn, value) => {
+                    if (settled) return;
+                    settled = true;
+                    if (ctrl && ctrl.signal) ctrl.signal.removeEventListener('abort', onAbort);
+                    fn(value);
+                };
+                const onAbort = () => { try { xhr.abort(); } catch (e) {} };
+                if (ctrl && ctrl.signal) {
+                    if (ctrl.signal.aborted) return reject(new DOMException('Aborted', 'AbortError'));
+                    ctrl.signal.addEventListener('abort', onAbort, { once: true });
+                }
+                xhr.open('POST', UP_URL + '?t=' + Date.now(), true);
+                xhr.upload.onprogress = e => {
+                    if (e && e.loaded > 0 && onProgress) onProgress(e.loaded);
+                };
+                xhr.onload = () => {
+                    if (xhr.status >= 200 && xhr.status < 300) finish(resolve, xhr.response);
+                    else finish(reject, httpError({ status: xhr.status }));
+                };
+                xhr.onerror = () => finish(reject, new Error('Upload request failed'));
+                xhr.onabort = () => finish(reject, new DOMException('Aborted', 'AbortError'));
+                xhr.ontimeout = () => finish(reject, new Error('Upload timed out'));
+                xhr.send(payload);
+            });
+        }
+
         async function measureUpload() {
             setPhase('Upload');
             stat('up', '…', 'active');
+            resetHand('up');
+            if (valEl) valEl.textContent = '0';
+            renderGauge();
             const bytes = 10 * 1024 * 1024;
             const payload = new Uint8Array(bytes);
             crypto.getRandomValues(payload.subarray(0, 65536));
             const t0 = performance.now();
-            const res = await fetch(UP_URL + '?t=' + Date.now(), {
-                method: 'POST',
-                body: payload,
-                cache: 'no-store',
-                signal: ctrl.signal
-            });
-            await res.arrayBuffer().catch(() => {});
-            const secs = Math.max((performance.now() - t0) / 1000, 0.001);
-            const mbps = (bytes * 8) / secs / 1e6;
-            setValue(mbps);
+            let mbps;
+            try {
+                await uploadWithProgress(payload, loaded => {
+                    const secs = (performance.now() - t0) / 1000;
+                    if (secs > 0.12) {
+                        setHandSpeed('up', (loaded * 8) / secs / 1e6);
+                        setBar(65 + Math.min(34, (loaded / bytes) * 34));
+                    }
+                });
+                const secs = Math.max((performance.now() - t0) / 1000, 0.001);
+                mbps = (bytes * 8) / secs / 1e6;
+            } catch (err) {
+                if (err && err.name === 'AbortError') throw err;
+                const t1 = performance.now();
+                const res = await fetch(UP_URL + '?t=' + Date.now(), {
+                    method: 'POST',
+                    body: payload,
+                    cache: 'no-store',
+                    signal: ctrl.signal
+                });
+                await res.arrayBuffer().catch(() => {});
+                const secs = Math.max((performance.now() - t1) / 1000, 0.001);
+                mbps = (bytes * 8) / secs / 1e6;
+            }
+            setHandSpeed('up', mbps);
             setBar(100);
             stat('up', fmt(mbps) + ' Mbps', 'done');
             return mbps;
@@ -517,9 +642,8 @@
             ctrl = new AbortController();
             lastResult = '';
             resetStats();
-            setGauge(0, true);
+            resetGauge();
             racing = true;
-            if (valEl) valEl.textContent = '0';
             setBar(0);
             start.disabled = true;
             stop.disabled = false;
@@ -561,7 +685,7 @@
         }
 
         buildGaugeTicks();
-        renderGauge(0);
+        renderGauge();
         start.addEventListener('click', run);
         stop.addEventListener('click', () => { if (ctrl) ctrl.abort(); });
         copy.addEventListener('click', () => {
