@@ -486,13 +486,15 @@ window.shOpenLegal = function (kind) {
     const title = isPrivacy ? 'Privacy Policy' : 'Terms of Service';
     const updated = new Date().toLocaleDateString('en-GB', { year: 'numeric', month: 'long' });
     const body = isPrivacy
-        ? '<p>This portfolio stores only what is needed to run it:</p>' +
+        ? '<p>This portfolio uses limited analytics and security logging to understand site traffic and protect the administration area:</p>' +
           '<ul style="padding-left:20px;line-height:1.9;color:var(--text-secondary);">' +
-            '<li>Theme and display preferences in your browser (localStorage).</li>' +
-            '<li>Contact-form details you submit, used solely to answer your message.</li>' +
-            '<li>Anonymous usage data may be collected by the hosting provider (GitHub Pages).</li>' +
+            '<li>Page visits: a random first-party visitor identifier, page path, referrer and timestamp.</li>' +
+            '<li>Connection metadata: IP address, approximate country/region/city when available, browser, operating system and device type.</li>' +
+            '<li>Admin sign-in audit: the email address entered, timestamp, IP address, browser/device details and whether authentication succeeded. Passwords are never collected or stored.</li>' +
+            '<li>Theme and display preferences are stored in your browser (localStorage).</li>' +
+            '<li>Contact-form details you submit are used to respond to your message.</li>' +
           '</ul>' +
-          '<p>No advertising trackers are used. You can request deletion of any message you sent by contacting the owner through the contact form.</p>'
+          '<p>Analytics events are available to the site administrator and are automatically pruned to a 90-day retention window when new events arrive. No camera images, passwords, cookies or advertising profiles are collected. You can contact the site owner to ask about access to or deletion of your submitted information.</p>'
         : '<p>Content on this site is provided for information and education.</p>' +
           '<ul style="padding-left:20px;line-height:1.9;color:var(--text-secondary);">' +
             '<li>All projects, notes and articles are shared as-is, without warranty.</li>' +
