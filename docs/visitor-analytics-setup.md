@@ -53,7 +53,7 @@ The repository config also sets `verify_jwt = false` because visitor and failed-
 
 ## Retention
 
-The dashboard displays the most recent 30 days (up to 3,000 events). Add a scheduled Supabase cleanup job or run this SQL periodically if you want to enforce a storage-retention window, for example 90 days:
+The dashboard displays the most recent 30 days (up to 3,000 events). The Edge Function opportunistically deletes records older than 90 days whenever a new event is recorded. If the site receives no new events, old rows remain until the next event. For strict scheduled deletion even during inactivity, configure a Supabase Cron job to run this SQL daily:
 
 ```sql
 delete from public.portfolio_telemetry
