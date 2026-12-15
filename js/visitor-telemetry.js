@@ -70,6 +70,8 @@
     }
 
     function trackVisit() {
+        // Do not count visits to the private administration interface as portfolio traffic.
+        if (document.body?.classList.contains('admin-body')) return;
         const path = location.pathname || '/';
         const key = 'sh_telemetry_page:' + path;
         try {
