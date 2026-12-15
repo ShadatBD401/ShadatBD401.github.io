@@ -1,52 +1,41 @@
 # Visitor analytics and admin security audit
 
-The portfolio sends telemetry to a Supabase Edge Function. The function verifies administrator sessions with Supabase Auth and stores event records in the **private** GitHub repository `ShadatBD401/portfolio-private-data`. The browser never receives the GitHub token.
+The public portfolio sends telemetry to a Supabase Edge Function. The function verifies administrator sessions with Supabase Auth and writes records to the **private** GitHub repository `ShadatBD401/portfolio-private-data`. The browser never receives the GitHub token.
 
-## Storage design
+## Storage responsibilities
 
-- Public portfolio: visitor tracking and the admin dashboard UI.
+- Public portfolio: visitor tracking and admin dashboard UI.
 - Supabase: administrator authentication and server-side secret configuration only. This implementation does not write telemetry rows to a Supabase database table.
 - Private GitHub repository: daily JSON event files at `events/YYYY-MM-DD.json`.
-- Google Drive: not used by this telemetry feature.
+- Google Drive: not used by this feature.
 
-## Recorded information
+## Recorded data
 
-- Visits: random first-party visitor ID, page path, referrer, timestamp, IP address when provided by the hosting edge, approximate country/region/city when provided by edge headers, browser, OS and device type.
-- Admin login attempts: submitted email address, timestamp, IP/device metadata and success/failure.
-- Passwords, cookies, camera images and form contents are never collected.
+Visits may include a random first-party visitor ID, page path, referrer, timestamp, IP address when provided by the hosting edge, approximate country/region/city when provided by edge headers, browser, OS and device type. Admin login audit records include the submitted email, timestamp, IP/device metadata and success/failure.
 
-The country/region/city fields are approximate and may be unavailable depending on the hosting/network path. IP addresses and email addresses are personal data. Publish a privacy notice that explains the purpose, access, retention and contact process, and review applicable local privacy requirements.
+Passwords, cookies, camera images and form contents are never collected. IP addresses and email addresses are personal data; publish a privacy notice explaining purpose, access and retention. Location fields are approximate and may be unavailable.
 
-## GitHub repository setup
+## Configure the private repository and Supabase secrets
 
-Create or use the private repository:
+Keep https://github.com/ShadatBD401/portfolio-private-data **Private**. Do not enable GitHub Pages for it.
 
-`https://github.com/ShadatBD401/portfolio-private-data`
+Create a fine-grained GitHub token restricted to this one repository, with **Contents: Read and write** permission. Store it only as the Supabase Edge Function secret `GITHUB_TOKEN`. Never put it in browser JavaScript, Git history, or chat.
 
-Keep its visibility **Private**. Do not enable GitHub Pages for this repository. Do not commit access tokens, encryption keys, credentials or exported raw logs to the public portfolio repository.
-
-The Edge Function expects these Supabase Edge Function secrets:
+Required Edge Function secrets:
 
 - `SUPABASE_URL`: Supabase project URL.
-- `SUPABASE_ANON_KEY`: Supabase anon key (or `SUPABASE_PUBLISHABLE_KEY` if the project uses the newer publishable key). This is used only to verify a supplied Supabase Auth access token.
-- `ADMIN_EMAILS`: comma-separated administrator email allowlist.
-- `ALLOWED_ORIGINS`: `https://shadatbd401.github.io` (add a development origin only while testing).
-- `GITHUB_TOKEN`: a fine-grained GitHub token with **Contents: Read and write** permission restricted to `ShadatBD401/portfolio-private-data`. Do not paste this token into chat, source files, or the public repository.
+- `SUPABASE_ANON_KEY`: Supabase anon key, or use `SUPABASE_PUBLISHABLE_KEY` for projects using the newer publishable key.
+- `ADMIN_EMAILS`: comma-separated admin email allowlist.
+- `ALLOWED_ORIGINS`: `https://shadatbd401.github.io`.
+- `GITHUB_TOKEN`: fine-grained token restricted to `portfolio-private-data`.
 - `GITHUB_DATA_REPO`: `ShadatBD401/portfolio-private-data`.
-- `GITHUB_BRANCH`: `main` (optional; defaults to `main`).
+- `GITHUB_BRANCH`: `main` (optional).
 
-Do not configure or expose `SUPABASE_SERVICE_ROLE_KEY` for this telemetry function; it is not required by this implementation.
-
-### Configure the GitHub token
-
-1. In GitHub, open Settings → Developer settings → Personal access tokens → Fine-grained tokens.
-2. Create a token with repository access limited to `portfolio-private-data`.
-3. Grant **Contents: Read and write**. No organization-wide or public-repository access is needed.
-4. Add the token as the Supabase Edge Function secret named `GITHUB_TOKEN`.
+The telemetry function does not need `SUPABASE_SERVICE_ROLE_KEY` or a Supabase telemetry table.
 
 ### Deploy
 
-From the repository root, with the Supabase CLI linked to the correct project:
+From the repository root, linked to the correct Supabase project:
 
 ```bash
 supabase secrets set SUPABASE_URL=https://YOUR_PROJECT.supabase.co
@@ -58,13 +47,11 @@ supabase secrets set GITHUB_DATA_REPO=ShadatBD401/portfolio-private-data
 supabase functions deploy portfolio-telemetry --no-verify-jwt
 ```
 
-Replace the example values locally. Never commit the command history or token-containing files to Git.
+Replace placeholders locally. Never commit token-containing files or command history.
 
-The function config sets `verify_jwt = false` because public visits and failed-login audit events are intentionally unauthenticated. It separately verifies the real Supabase access token and administrator allowlist before returning analytics or accepting a claimed successful login.
+The function disables gateway JWT enforcement because public visits and failed-login events are unauthenticated. It independently verifies a real Supabase Auth access token and the admin email allowlist before returning analytics or accepting a claimed successful login.
 
-## Data layout
-
-The function creates one JSON array per UTC day:
+## Data layout and limits
 
 ```text
 portfolio-private-data/
@@ -73,22 +60,22 @@ portfolio-private-data/
     └── ...
 ```
 
-Each event receives a random ID and timestamp. Daily files are updated through GitHub's Contents API with SHA-conflict retries. A daily file is capped at 5,000 events and approximately 850 KB to avoid unbounded file growth. The dashboard reads up to 30 daily files and displays at most 3,000 recent events.
+Each UTC daily file is a JSON array. Files are updated using GitHub's Contents API with SHA-conflict retries. Each daily file is capped at 5,000 events and approximately 850 KB. The dashboard reads the last 30 UTC days and returns at most 3,000 events.
 
-## Important GitHub retention limitation
+## Retention limitation — important
 
-A GitHub commit is versioned. Deleting an old daily JSON file from the current branch does **not** erase earlier copies from Git history, forks, caches or backups. Therefore this design does not claim that deleting a file provides permanent 30- or 90-day erasure. If guaranteed expiration of raw IP/email data is a strict requirement, GitHub should not be the sole store for those raw records; use a datastore with enforceable TTL/deletion or store only non-identifying aggregates in GitHub. Keep the private repository access tightly restricted.
+GitHub commits are versioned. Deleting a daily file from the current branch does **not** erase earlier copies from Git history, forks, caches or backups. This implementation therefore does not claim guaranteed 30- or 90-day permanent erasure. If guaranteed expiration of raw IP/email data is mandatory, GitHub should not be the only store for those raw records; use a datastore with enforceable TTL/deletion or keep only non-identifying aggregates in GitHub.
 
-The in-function abuse throttle is best-effort and per Edge Function runtime instance; configure provider-level rate limiting/WAF rules for stronger protection.
+The in-function abuse throttle is best-effort and per Edge Function runtime instance. Add provider-level rate limiting/WAF rules for stronger protection.
 
-## Verification checklist
+## Verify after deployment
 
-1. Confirm the private data repository is private and the fine-grained token is restricted to it.
-2. Deploy the Edge Function and set the secrets above.
-3. Visit the public portfolio; confirm a daily JSON file appears in the private repository.
-4. Attempt an admin login with a test email; confirm a failed attempt is logged without a password.
-5. Sign in with the allowlisted admin account; confirm successful login is accepted only with a valid Supabase session.
-6. Open **Visitor Analytics** and refresh; confirm recent events load.
-7. Confirm the GitHub token is absent from browser devtools, JavaScript bundles and the public repository.
+1. Confirm the data repository is private and the token is restricted to it.
+2. Set secrets and deploy the Edge Function.
+3. Visit the portfolio and confirm a daily JSON file appears in the private repository.
+4. Test a failed login and confirm only the email and outcome are recorded, never the password.
+5. Sign in with the allowlisted admin account and confirm success is accepted only with a valid Supabase session.
+6. Open **Visitor Analytics** and refresh.
+7. Confirm the GitHub token is absent from browser devtools and the public repository.
 
-No camera access or Google Drive photo upload is part of this feature. Any future camera workflow must be separately disclosed and require an explicit user action and consent.
+No camera access or Google Drive photo upload is implemented. Any future camera feature must be separately disclosed and require explicit consent.
