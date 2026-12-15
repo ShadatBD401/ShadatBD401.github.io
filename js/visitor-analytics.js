@@ -10,7 +10,13 @@
         const date = new Date(value);
         return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString();
     };
-    const locationOf = row => [row.city, row.region, row.country_code].filter(Boolean).join(', ') || 'Unknown';
+    const regionNames = typeof Intl.DisplayNames === 'function'
+        ? new Intl.DisplayNames([navigator.language || 'en'], { type: 'region' }) : null;
+    const countryName = code => {
+        if (!code) return 'Unknown';
+        try { return regionNames?.of(code) || code; } catch (_) { return code; }
+    };
+    const locationOf = row => [row.city, row.region, countryName(row.country_code)].filter(Boolean).join(', ') || 'Unknown';
     const clientOf = row => [row.browser, row.os, row.device_type].filter(Boolean).join(' · ') || 'Unknown';
 
     async function requestAnalytics() {
@@ -62,7 +68,7 @@
         if (!node) return;
         const counts = new Map();
         events.filter(e => e.event_type === 'visit').forEach(e => {
-            const name = e.country_code || 'Unknown';
+            const name = countryName(e.country_code);
             counts.set(name,(counts.get(name)||0)+1);
         });
         const entries = [...counts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8);
@@ -83,7 +89,7 @@
             '<tr><td colspan="6" class="va-empty">No login attempts recorded yet.</td></tr>';
         $('vaVisitorRows').innerHTML = visits.length ? visits.map(e => `
             <tr><td>${esc(formatTime(e.created_at))}</td><td>${esc(e.ip_address || 'Unavailable')}</td>
-            <td>${esc(e.country_code || 'Unknown')}</td><td>${esc(e.page_path || '—')}</td>
+            <td>${esc(countryName(e.country_code))}</td><td>${esc(e.page_path || '—')}</td>
             <td>${esc(e.referrer || 'Direct')}</td><td>${esc(clientOf(e))}</td></tr>`).join('') :
             '<tr><td colspan="6" class="va-empty">No visitors recorded yet.</td></tr>';
     }
