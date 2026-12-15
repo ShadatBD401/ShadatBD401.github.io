@@ -100,13 +100,9 @@ async function checkSession() {
         console.warn('Supabase session check failed:', e);
     }
 
-    if (local && local.expiresAt > Date.now()) {
-        adminState.isAuthenticated = true;
-        adminState.user = local;
-        showDashboard();
-    } else {
-        showLogin();
-    }
+    // Never trust a browser-stored session as authentication. Supabase must validate it.
+    Utils.removeStorage(Utils.STORAGE_KEYS.ADMIN_SESSION);
+    showLogin();
 }
 
 // ── Show Login ───────────────────────────────────────────────
@@ -196,6 +192,8 @@ async function handleLogin(e) {
     try {
         const data = await window.SupabaseAuth.signIn(email, password);
         const user = data.user;
+        // Log authentication outcome only; credentials/passwords are never sent to telemetry.
+        window.PortfolioTelemetry?.logLoginAttempt(email, true, data.session?.access_token);
 
         const session = {
             uid: user.id,
@@ -212,6 +210,8 @@ async function handleLogin(e) {
         Utils.showToast('Welcome back!', 'success');
         showDashboard();
     } catch (err) {
+        // Record the attempted email and outcome, never the submitted password.
+        window.PortfolioTelemetry?.logLoginAttempt(email, false);
         console.error('Login error:', err);
         let msg = 'Login failed';
         if (err.message?.includes('Invalid login credentials')) msg = 'Invalid email or password';
@@ -337,6 +337,7 @@ function navigateToPage(page) {
         case 'contact-info':  loadContactCardsPage();  break;
         case 'matrix':        loadMatrixPage();        break;
         case 'activity':      loadActivityPage();      break;
+        case 'visitor-analytics': window.loadVisitorAnalytics?.(); break;
         case 'settings':      loadSettingsPage();      break;
         case 'gallery':       renderAdminGallery?.();  break;
         case 'videos':        renderAdminVideos?.();   break;

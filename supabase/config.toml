@@ -1,0 +1,2 @@
+[functions.portfolio-telemetry]
+verify_jwt = false

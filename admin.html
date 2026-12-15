@@ -12,6 +12,7 @@
     
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/visitor-analytics.css">
     <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body class="admin-body">
@@ -181,6 +182,10 @@
                 
                 <div class="nav-section">
                     <span class="nav-section-title">System</span>
+                    <a href="#" class="sidebar-link" data-page="visitor-analytics">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Visitor Analytics</span>
+                    </a>
                     <a href="#" class="sidebar-link" data-page="activity">
                         <i class="fas fa-history"></i>
                         <span>Activity Log</span>
@@ -698,6 +703,54 @@
                 <div class="items-container" id="notesAdminContainer"></div>
             </div>            
             
+            <!-- Visitor Analytics Page -->
+            <div class="admin-page" id="page-visitor-analytics">
+                <div class="page-header va-page-header">
+                    <div>
+                        <h1>Visitor Analytics</h1>
+                        <p>Traffic insights and admin authentication security events.</p>
+                    </div>
+                    <button type="button" class="btn btn-outline" id="vaRefreshBtn">
+                        <i class="fas fa-rotate"></i> Refresh
+                    </button>
+                </div>
+                <div class="va-notice" id="vaStatus" role="status">Loading analytics…</div>
+                <div class="va-kpi-grid">
+                    <article class="va-kpi"><span>Visitors today</span><strong id="vaToday">—</strong><small>Unique visitor IDs</small></article>
+                    <article class="va-kpi"><span>Page views · 30 days</span><strong id="vaViews">—</strong><small>Recorded page visits</small></article>
+                    <article class="va-kpi"><span>Failed admin logins</span><strong id="vaFailed">—</strong><small>Last 30 days</small></article>
+                    <article class="va-kpi"><span>Countries</span><strong id="vaCountries">—</strong><small>Where location headers are available</small></article>
+                </div>
+                <div class="va-columns">
+                    <section class="va-panel">
+                        <div class="va-panel-heading"><div><h2>Daily traffic</h2><p>Page views over the last 14 days</p></div></div>
+                        <div id="vaDailyChart" class="va-bars" aria-label="Daily page views chart"></div>
+                    </section>
+                    <section class="va-panel">
+                        <div class="va-panel-heading"><div><h2>Top countries</h2><p>Based on available edge location metadata</p></div></div>
+                        <div id="vaCountryList" class="va-list"></div>
+                    </section>
+                </div>
+                <section class="va-panel va-table-panel">
+                    <div class="va-panel-heading"><div><h2>Recent admin login attempts</h2><p>Email and request metadata only. Passwords are never collected.</p></div></div>
+                    <div class="va-table-wrap">
+                        <table class="va-table">
+                            <thead><tr><th>Time</th><th>Email</th><th>Result</th><th>IP address</th><th>Location</th><th>Browser / device</th></tr></thead>
+                            <tbody id="vaLoginRows"><tr><td colspan="6">Loading…</td></tr></tbody>
+                        </table>
+                    </div>
+                </section>
+                <section class="va-panel va-table-panel">
+                    <div class="va-panel-heading"><div><h2>Recent visitors</h2><p>Latest recorded page visits</p></div></div>
+                    <div class="va-table-wrap">
+                        <table class="va-table">
+                            <thead><tr><th>Time</th><th>IP address</th><th>Country</th><th>Page</th><th>Referrer</th><th>Browser / device</th></tr></thead>
+                            <tbody id="vaVisitorRows"><tr><td colspan="6">Loading…</td></tr></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
             <!-- Activity Log Page -->
             <div class="admin-page" id="page-activity">
                 <div class="page-header">
@@ -1074,6 +1127,7 @@
     <!-- Scripts -->    
     <script src="js/utils.js"></script>
     <script src="js/supabase-config.js"></script>
+    <script src="js/visitor-telemetry.js"></script>
     <script src="js/site-settings-loader.js"></script>   <!-- ✅ ADD -->
     <script src="js/gdrive-config.js"></script>
     <script src="js/github-content.js"></script>
@@ -1085,6 +1139,7 @@
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
     <script src="js/photo-editor.js"></script>
     <script src="js/admin.js"></script>
+    <script src="js/visitor-analytics.js"></script>
     <script src="js/admin-features.js"></script>
     <script src="js/admin-super.js"></script>
 </body>
