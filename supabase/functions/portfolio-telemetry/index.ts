@@ -112,5 +112,12 @@ Deno.serve(async (req) => {
     console.error("[portfolio-telemetry] Insert failed:", error.message);
     return json({ error: "Could not record event" }, 500, origin);
   }
+
+  // Opportunistic retention enforcement: keep at most 90 days when new events arrive.
+  const retentionCutoff = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();
+  const { error: cleanupError } = await db.from("portfolio_telemetry")
+    .delete().lt("created_at", retentionCutoff);
+  if (cleanupError) console.warn("[portfolio-telemetry] Retention cleanup failed:", cleanupError.message);
+
   return json({ ok: true }, 202, origin);
 });
