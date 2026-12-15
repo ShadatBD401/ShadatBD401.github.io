@@ -162,6 +162,10 @@ window.SupabaseTickets = {
     }
 };
 
+// Public browser configuration used by the telemetry client (never expose service-role secrets).
+window.SUPABASE_URL = SUPABASE_URL;
+window.SUPABASE_PUBLISHABLE_KEY = SUPABASE_PUBLISHABLE_KEY;
+
 window.initSupabase = initSupabase;
 window.SupabaseAuth = SupabaseAuth;
 window.SupabaseSecrets = SupabaseSecrets;
