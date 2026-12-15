@@ -7,6 +7,7 @@ This feature adds a separate **Visitor Analytics** page to `admin.html`.
 - Page visits: a random first-party visitor ID, page path, referrer, timestamp, IP address, and browser/device metadata.
 - Approximate location: country/region/city only when the hosting edge supplies those headers. These fields may be unavailable.
 - Admin login attempts: attempted email, timestamp, IP and browser/device metadata, plus success/failure.
+- The telemetry endpoint rate-limits login-audit submissions to 30 per IP per 15 minutes; this does not block or change Supabase authentication itself.
 - The submitted password is **never** sent to the telemetry endpoint or stored. Passwords, cookies, camera images, and form contents are not collected.
 
 The public site's footer contains a short notice describing this telemetry. Review local privacy requirements before enabling it and publish a fuller privacy policy describing purpose, retention, contact and user rights.
