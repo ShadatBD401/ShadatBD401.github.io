@@ -193,7 +193,7 @@ async function handleLogin(e) {
         const data = await window.SupabaseAuth.signIn(email, password);
         const user = data.user;
         // Log authentication outcome only; credentials/passwords are never sent to telemetry.
-        window.PortfolioTelemetry?.logLoginAttempt(email, true);
+        window.PortfolioTelemetry?.logLoginAttempt(email, true, data.session?.access_token);
 
         const session = {
             uid: user.id,
