@@ -1,0 +1,56 @@
+/* Portfolio experience refresh — additive overrides; existing features and themes remain intact. */
+:root {
+  --layout-gutter: clamp(1.15rem, 4vw, 3.25rem);
+  --surface-glass: color-mix(in srgb, var(--bg-card) 84%, transparent);
+  --surface-line: color-mix(in srgb, var(--border-color) 78%, transparent);
+}
+body { letter-spacing: -.008em; }
+.section { padding: clamp(4.25rem, 8vw, 7.5rem) var(--layout-gutter); }
+.section-container { max-width: 1320px; }
+.section-header { max-width: 760px; margin-bottom: clamp(2.4rem, 5vw, 4.25rem); }
+.section-number { letter-spacing: .16em; font-size: .7rem; }
+.section-title { letter-spacing: -.045em; line-height: 1.08; }
+.section-subtitle { max-width: 66ch; margin-inline: auto; font-size: clamp(.98rem, 1.3vw, 1.12rem); }
+.hero-section { isolation: isolate; }
+.hero-container { width: min(1320px, calc(100% - 2 * var(--layout-gutter))); gap: clamp(2rem, 5vw, 5rem); }
+.hero-title { letter-spacing: -.055em; text-wrap: balance; }
+.hero-description { max-width: 60ch; line-height: 1.8; }
+.hero-terminal, .about-card, .info-card, .experience-card, .skill-card,
+.project-card, .certification-card, .research-card, .education-card,
+.learning-card, .note-card, .contact-form-container, .mspeed-card {
+  border-color: var(--surface-line);
+  box-shadow: 0 16px 42px rgba(0,0,0,.12);
+  transition: transform .35s cubic-bezier(.2,.8,.2,1), border-color .3s ease, box-shadow .35s ease;
+}
+@media (hover:hover) {
+  .about-card:hover, .info-card:hover, .experience-card:hover, .skill-card:hover,
+  .project-card:hover, .certification-card:hover, .research-card:hover,
+  .education-card:hover, .learning-card:hover, .note-card:hover, .mspeed-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--border-accent);
+    box-shadow: 0 22px 48px rgba(0,0,0,.2), 0 0 28px color-mix(in srgb, var(--accent-primary) 12%, transparent);
+  }
+}
+.navbar { backdrop-filter: blur(18px) saturate(145%); }
+.nav-container { max-width: 1440px; padding-inline: var(--layout-gutter); }
+.hero-badge { box-shadow: 0 8px 28px color-mix(in srgb, var(--accent-primary) 13%, transparent); }
+.hero-actions .btn, .hero-social a { transition: transform .25s ease, box-shadow .25s ease; }
+.hero-actions .btn:hover, .hero-social a:hover { transform: translateY(-2px); }
+.section:nth-of-type(even) { scroll-margin-top: calc(var(--nav-height) + 1rem); }
+img { border-radius: inherit; }
+:focus-visible { outline: 2px solid var(--accent-tertiary); outline-offset: 4px; }
+[data-motion="rise"] { opacity: 0; transform: translate3d(0,22px,0); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.75,.25,1); }
+[data-motion="rise"].is-visible { opacity: 1; transform: none; }
+[data-motion="fade"] { opacity: 0; transition: opacity .8s ease; }
+[data-motion="fade"].is-visible { opacity: 1; }
+@media (max-width: 767px) {
+  .section { padding-block: 3.75rem; }
+  .hero-container { width: min(100% - 2rem, 1320px); }
+  .section-header { text-align: left; margin-bottom: 2rem; }
+  .section-subtitle { margin-inline: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-motion], [data-motion].is-visible { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .about-card, .info-card, .experience-card, .skill-card, .project-card,
+  .certification-card, .research-card, .education-card, .learning-card, .note-card { transition: none !important; }
+}
