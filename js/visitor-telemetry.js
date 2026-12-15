@@ -75,8 +75,9 @@
         const path = location.pathname || '/';
         const key = 'sh_telemetry_page:' + path;
         try {
-            if (sessionStorage.getItem(key)) return;
-            sessionStorage.setItem(key, '1');
+            const lastRecorded = Number(sessionStorage.getItem(key) || 0);
+            if (Date.now() - lastRecorded < 30_000) return; // Ignore rapid reloads, not genuine return visits.
+            sessionStorage.setItem(key, String(Date.now()));
         } catch (_) { /* private browsing: best-effort tracking */ }
 
         send({
