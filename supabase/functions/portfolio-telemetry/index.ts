@@ -73,6 +73,17 @@ Deno.serve(async (req) => {
     return json({ error: "A valid email is required" }, 400, origin);
   }
 
+  // A claimed successful login must be backed by the actual Supabase session.
+  if (action === "login_attempt" && body.succeeded === true) {
+    const token = (req.headers.get("authorization") || "").replace(/^Bearer\\s+/i, "");
+    if (!token) return json({ error: "Authenticated session required for successful login audit" }, 401, origin);
+    const { data: { user }, error } = await db.auth.getUser(token);
+    if (error || !user?.email || user.email.toLowerCase() !== email ||
+        !ADMIN_EMAILS.includes(user.email.toLowerCase())) {
+      return json({ error: "Successful login audit could not be verified" }, 403, origin);
+    }
+  }
+
   const country = clean(req.headers.get("cf-ipcountry") || req.headers.get("x-vercel-ip-country"), 2).toUpperCase();
   const region = clean(req.headers.get("cf-region") || req.headers.get("x-vercel-ip-country-region"), 100);
   const city = clean(req.headers.get("cf-ipcity") || req.headers.get("x-vercel-ip-city"), 100);
