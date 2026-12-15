@@ -84,11 +84,23 @@ Deno.serve(async (req) => {
     }
   }
 
+  const ip = getIp(req);
+  if (action === "login_attempt" && ip) {
+    const windowStart = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+    const { count, error: rateError } = await db.from("portfolio_telemetry")
+      .select("id", { count: "exact", head: true })
+      .eq("event_type", "login_attempt").eq("ip_address", ip).gte("created_at", windowStart);
+    if (rateError) {
+      console.warn("[portfolio-telemetry] Rate-limit lookup failed:", rateError.message);
+    } else if ((count || 0) >= 30) {
+      return json({ error: "Too many login audit events from this network. Try again later." }, 429, origin);
+    }
+  }
+
   const country = clean(req.headers.get("cf-ipcountry") || req.headers.get("x-vercel-ip-country"), 2).toUpperCase();
   const region = clean(req.headers.get("cf-region") || req.headers.get("x-vercel-ip-country-region"), 100);
   const city = clean(req.headers.get("cf-ipcity") || req.headers.get("x-vercel-ip-city"), 100);
   const userAgent = clean(req.headers.get("user-agent"), 500);
-  const ip = getIp(req);
 
   const row = {
     event_type: action,
