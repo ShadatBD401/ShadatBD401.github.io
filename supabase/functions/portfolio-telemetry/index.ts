@@ -75,7 +75,7 @@ Deno.serve(async (req) => {
 
   // A claimed successful login must be backed by the actual Supabase session.
   if (action === "login_attempt" && body.succeeded === true) {
-    const token = (req.headers.get("authorization") || "").replace(/^Bearer\\s+/i, "");
+    const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
     if (!token) return json({ error: "Authenticated session required for successful login audit" }, 401, origin);
     const { data: { user }, error } = await db.auth.getUser(token);
     if (error || !user?.email || user.email.toLowerCase() !== email ||
